@@ -155,6 +155,15 @@ export const orderClientPublic = {
         return response.data;
     },
 
+    createZiinaPaymentIntent: async (eventId: IdParam, orderShortId: IdParam) => {
+        const response = await publicApi.post<{ redirect_url: string }>(`events/${eventId}/order/${orderShortId}/ziina/payment_intent`);
+        return response.data;
+    },
+
+    syncZiinaPayment: async (eventId: IdParam, orderShortId: IdParam) => {
+        await publicApi.post(`events/${eventId}/order/${orderShortId}/ziina/sync`);
+    },
+
     finaliseOrder: async (
         eventId: number,
         orderShortId: string,

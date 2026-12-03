@@ -78,6 +78,7 @@ use HiEvents\Repository\Eloquent\TicketLookupTokenRepository;
 use HiEvents\Repository\Eloquent\UserRepository;
 use HiEvents\Repository\Eloquent\WaitlistEntryRepository;
 use HiEvents\Repository\Eloquent\WebhookLogRepository;
+use HiEvents\Repository\Eloquent\ZiinaPaymentsRepository;
 use HiEvents\Repository\Eloquent\WebhookRepository;
 use HiEvents\Repository\Eloquent\CustomerRepository;
 use HiEvents\Repository\Eloquent\DataErasureRequestRepository;
@@ -149,6 +150,7 @@ use HiEvents\Repository\Interfaces\UserRepositoryInterface;
 use HiEvents\Repository\Interfaces\WaitlistEntryRepositoryInterface;
 use HiEvents\Repository\Interfaces\WebhookLogRepositoryInterface;
 use HiEvents\Repository\Interfaces\WebhookRepositoryInterface;
+use HiEvents\Repository\Interfaces\ZiinaPaymentsRepositoryInterface;
 use HiEvents\Repository\Interfaces\CustomerRepositoryInterface;
 use HiEvents\Repository\Interfaces\DataErasureRequestRepositoryInterface;
 use HiEvents\Repository\Interfaces\ParentalConsentRepositoryInterface;
@@ -179,6 +181,7 @@ class RepositoryServiceProvider extends ServiceProvider
         QuestionRepositoryInterface::class => QuestionRepository::class,
         QuestionAnswerRepositoryInterface::class => QuestionAnswerRepository::class,
         StripePaymentsRepositoryInterface::class => StripePaymentsRepository::class,
+        ZiinaPaymentsRepositoryInterface::class => ZiinaPaymentsRepository::class,
         PromoCodeRepositoryInterface::class => PromoCodeRepository::class,
         MessageRepositoryInterface::class => MessageRepository::class,
         PasswordResetTokenRepositoryInterface::class => PasswordResetTokenRepository::class,

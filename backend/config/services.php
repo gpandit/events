@@ -58,6 +58,12 @@ return [
         // Primary platform for new organizers
         'primary_platform' => env('STRIPE_PRIMARY_PLATFORM'),
     ],
+    'ziina' => [
+        'api_token' => env('ZIINA_API_TOKEN'),
+        'webhook_secret' => env('ZIINA_WEBHOOK_SECRET'),
+        'test_mode' => (bool) env('ZIINA_TEST_MODE', false),
+        'base_url' => 'https://api-v2.ziina.com/api',
+    ],
     'open_exchange_rates' => [
         'app_id' => env('OPEN_EXCHANGE_RATES_APP_ID'),
     ],

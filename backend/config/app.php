@@ -70,6 +70,8 @@ return [
         'attendee_product' => '/product/%d/%s',
         'order_summary' => '/checkout/%d/%s/summary',
         'order_details' => '/checkout/%d/%s/details',
+        'order_payment' => '/checkout/%d/%s/payment',
+        'order_payment_return' => '/checkout/%d/%s/payment_return',
         'organizer_order_summary' => '/manage/event/%d/orders#order-%d',
         'ticket_lookup' => '/my-tickets/%s',
         'customer_account' => '/events/%d/%s/account?token=%s',

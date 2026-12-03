@@ -5,16 +5,20 @@ import {CheckoutContent} from "../../../layouts/Checkout/CheckoutContent";
 import {CheckoutStepTitle} from "../../../layouts/Checkout/CheckoutStepTitle";
 import {StripePaymentMethod} from "./PaymentMethods/Stripe";
 import {OfflinePaymentMethod} from "./PaymentMethods/Offline";
+import {ZiinaPaymentMethod} from "./PaymentMethods/Ziina";
 import {PaymentProcessingFee} from "./PaymentProcessingFee";
-import {Event} from "../../../../types.ts";
+import {Event, PaymentProvider} from "../../../../types.ts";
 import {Button, Group, Text} from "@mantine/core";
-import {IconBuildingBank, IconLock, IconWallet} from "@tabler/icons-react";
+import {IconBuildingBank, IconCreditCard, IconLock, IconWallet} from "@tabler/icons-react";
 import {formatCurrency} from "../../../../utilites/currency.ts";
 import {t, Trans} from "@lingui/macro";
 import {useGetOrderPublic} from "../../../../queries/useGetOrderPublic.ts";
 import {
     useTransitionOrderToOfflinePaymentPublic
 } from "../../../../mutations/useTransitionOrderToOfflinePaymentPublic.ts";
+import {
+    useCreateZiinaPaymentIntentPublic
+} from "../../../../mutations/useCreateZiinaPaymentIntentPublic.ts";
 import {Card} from "../../../common/Card";
 import {InlineOrderSummary} from "../../../common/InlineOrderSummary";
 import {showError} from "../../../../utilites/notifications.tsx";
@@ -30,24 +34,27 @@ const Payment = () => {
     const isLoading = !isOrderFetched;
     const checkoutEvent = order?.event || event;
     const [isPaymentLoading, setIsPaymentLoading] = useState(false);
-    const [activePaymentMethod, setActivePaymentMethod] = useState<'STRIPE' | 'OFFLINE' | null>(null);
+    const [activePaymentMethod, setActivePaymentMethod] = useState<PaymentProvider | null>(null);
     const [amountVersion, setAmountVersion] = useState(0);
     const [submitHandler, setSubmitHandler] = useState<(() => Promise<void>) | null>(null);
     const transitionOrderToOfflinePaymentMutation = useTransitionOrderToOfflinePaymentPublic();
+    const createZiinaPaymentIntentMutation = useCreateZiinaPaymentIntentPublic();
+
+    const paymentMethodTabs = [
+        {provider: 'STRIPE' as PaymentProvider, label: t`Online`, icon: <IconWallet size={18}/>},
+        {provider: 'ZIINA' as PaymentProvider, label: t`Ziina`, icon: <IconCreditCard size={18}/>},
+        {provider: 'OFFLINE' as PaymentProvider, label: t`Offline`, icon: <IconBuildingBank size={18}/>},
+    ].filter(tab => event?.settings?.payment_providers?.includes(tab.provider));
 
     const isStripeEnabled = event?.settings?.payment_providers?.includes('STRIPE');
+    const isZiinaEnabled = event?.settings?.payment_providers?.includes('ZIINA');
     const isOfflineEnabled = event?.settings?.payment_providers?.includes('OFFLINE');
+    const enabledPaymentMethods = paymentMethodTabs.map(tab => tab.provider).join(',');
 
     React.useEffect(() => {
         // Automatically set the first available payment method
-        if (isStripeEnabled) {
-            setActivePaymentMethod('STRIPE');
-        } else if (isOfflineEnabled) {
-            setActivePaymentMethod('OFFLINE');
-        } else {
-            setActivePaymentMethod(null); // No methods available
-        }
-    }, [isStripeEnabled, isOfflineEnabled]);
+        setActivePaymentMethod(paymentMethodTabs[0]?.provider ?? null);
+    }, [enabledPaymentMethods]);
 
     React.useEffect(() => {
         // Scroll to top when payment page loads
@@ -64,6 +71,21 @@ const Payment = () => {
     const handleSubmit = async () => {
         if (activePaymentMethod === 'STRIPE') {
             handleParentSubmit();
+        } else if (activePaymentMethod === 'ZIINA') {
+            setIsPaymentLoading(true);
+
+            await createZiinaPaymentIntentMutation.mutateAsync({
+                eventId,
+                orderShortId
+            }, {
+                onSuccess: ({redirect_url}) => {
+                    window.location.assign(redirect_url);
+                },
+                onError: (error: any) => {
+                    setIsPaymentLoading(false);
+                    showError(error.response?.data?.message || t`We could not start your Ziina payment. Please try again or use another payment method.`);
+                }
+            });
         } else if (activePaymentMethod === 'OFFLINE') {
             setIsPaymentLoading(true);
 
@@ -84,7 +106,7 @@ const Payment = () => {
         }
     };
 
-    if (!isStripeEnabled && !isOfflineEnabled && isOrderFetched && isEventFetched) {
+    if (paymentMethodTabs.length === 0 && isOrderFetched && isEventFetched) {
         return (
             <CheckoutContent>
                 <Card>
@@ -116,34 +138,35 @@ const Payment = () => {
                     />
                 )}
 
+                {isZiinaEnabled && (
+                    <div style={{display: activePaymentMethod === 'ZIINA' ? 'block' : 'none'}}>
+                        <ZiinaPaymentMethod/>
+                    </div>
+                )}
+
                 {isOfflineEnabled && (
                     <div style={{display: activePaymentMethod === 'OFFLINE' ? 'block' : 'none'}}>
                         <OfflinePaymentMethod event={checkoutEvent as Event}/>
                     </div>
                 )}
 
-                {(isStripeEnabled && isOfflineEnabled) && (
+                {paymentMethodTabs.length > 1 && (
                     <div className={classes.paymentMethodSelector}>
                         <Text size="sm" c="dimmed" className={classes.paymentMethodLabel}>
                             {t`Payment method`}
                         </Text>
                         <div className={classes.paymentMethodTabs}>
-                            <button
-                                type="button"
-                                className={`${classes.paymentMethodTab} ${activePaymentMethod === 'STRIPE' ? classes.active : ''}`}
-                                onClick={() => setActivePaymentMethod('STRIPE')}
-                            >
-                                <IconWallet size={18}/>
-                                <span>{t`Online`}</span>
-                            </button>
-                            <button
-                                type="button"
-                                className={`${classes.paymentMethodTab} ${activePaymentMethod === 'OFFLINE' ? classes.active : ''}`}
-                                onClick={() => setActivePaymentMethod('OFFLINE')}
-                            >
-                                <IconBuildingBank size={18}/>
-                                <span>{t`Offline`}</span>
-                            </button>
+                            {paymentMethodTabs.map(tab => (
+                                <button
+                                    key={tab.provider}
+                                    type="button"
+                                    className={`${classes.paymentMethodTab} ${activePaymentMethod === tab.provider ? classes.active : ''}`}
+                                    onClick={() => setActivePaymentMethod(tab.provider)}
+                                >
+                                    {tab.icon}
+                                    <span>{tab.label}</span>
+                                </button>
+                            ))}
                         </div>
                     </div>
                 )}

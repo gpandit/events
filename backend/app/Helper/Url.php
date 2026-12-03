@@ -24,6 +24,10 @@ class Url
 
     public const ORDER_DETAILS = 'app.frontend_urls.order_details';
 
+    public const ORDER_PAYMENT = 'app.frontend_urls.order_payment';
+
+    public const ORDER_PAYMENT_RETURN = 'app.frontend_urls.order_payment_return';
+
     public const ORGANIZER_ORDER_SUMMARY = 'app.frontend_urls.organizer_order_summary';
 
     public const TICKET_LOOKUP = 'app.frontend_urls.ticket_lookup';
@@ -39,6 +43,13 @@ class Url
     public static function getFrontEndUrlFromConfig(string $key, array $queryParams = []): string
     {
         $url = config('app.frontend_url').config($key);
+
+        return self::addQueryParamsToUrl($queryParams, $url);
+    }
+
+    public static function getOrderFrontEndUrl(string $key, int $eventId, string $orderShortId, array $queryParams = []): string
+    {
+        $url = config('app.frontend_url').sprintf(config($key), $eventId, $orderShortId);
 
         return self::addQueryParamsToUrl($queryParams, $url);
     }

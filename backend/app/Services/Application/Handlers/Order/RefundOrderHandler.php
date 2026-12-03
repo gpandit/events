@@ -43,6 +43,10 @@ class RefundOrderHandler
             return $this->refundOfflineOrderHandler->handle($refundOrderDTO);
         }
 
+        if ($order->getPaymentProvider() === PaymentProviders::ZIINA->name) {
+            throw new RefundNotPossibleException(__('Ziina payments must be refunded from the Ziina dashboard.'));
+        }
+
         return $this->refundStripeOrderHandler->handle($refundOrderDTO);
     }
 }
