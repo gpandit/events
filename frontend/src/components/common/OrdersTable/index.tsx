@@ -316,6 +316,11 @@ export const OrdersTable = ({orders, event, compact}: OrdersTableProps) => {
                                     <IconCreditCard size={16}/>
                                     <Text>{t`Stripe`}</Text>
                                 </>
+                            ) : order.payment_provider === 'ZIINA' ? (
+                                <>
+                                    <IconCreditCard size={16}/>
+                                    <Text>{t`Ziina`}</Text>
+                                </>
                             ) : order.payment_provider === 'OFFLINE' ? (
                                 <>
                                     <IconCash size={16}/>

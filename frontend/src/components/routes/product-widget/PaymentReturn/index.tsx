@@ -1,14 +1,19 @@
 import {usePollGetOrderPublic} from "../../../../queries/usePollGetOrderPublic.ts";
-import {useNavigate, useParams} from "react-router";
+import {useNavigate, useParams, useSearchParams} from "react-router";
 import {useEffect, useRef, useState} from "react";
 import classes from './PaymentReturn.module.scss';
 import {t} from "@lingui/macro";
 import {useGetOrderStripePaymentIntentPublic} from "../../../../queries/useGetOrderStripePaymentIntentPublic.ts";
+import {useSyncZiinaPaymentPublic} from "../../../../mutations/useSyncZiinaPaymentPublic.ts";
 import {CheckoutContent} from "../../../layouts/Checkout/CheckoutContent";
 import {eventCheckoutPath} from "../../../../utilites/urlHelper.ts";
 import {HomepageInfoMessage} from "../../../common/HomepageInfoMessage";
 import {isSsr} from "../../../../utilites/helpers.ts";
 import {trackEvent, AnalyticsEvents} from "../../../../utilites/analytics.ts";
+
+const STRIPE_CONFIRMATION_TIMEOUT_MS = 10000;
+const ZIINA_CONFIRMATION_TIMEOUT_MS = 30000;
+const ZIINA_SYNC_INTERVAL_MS = 4000;
 
 /**
  * This component is responsible for handling the return from the payment provider.
@@ -20,6 +25,9 @@ import {trackEvent, AnalyticsEvents} from "../../../../utilites/analytics.ts";
 export const PaymentReturn = () => {
     const [shouldPoll, setShouldPoll] = useState(true);
     const {eventId, orderShortId} = useParams();
+    const [searchParams] = useSearchParams();
+    const isZiina = searchParams.get('provider') === 'ziina';
+    const syncZiinaPaymentMutation = useSyncZiinaPaymentPublic();
     const {data: order} = usePollGetOrderPublic(eventId, orderShortId, shouldPoll, ['event']);
     const navigate = useNavigate();
     const [attemptManualConfirmation, setAttemptManualConfirmation] = useState(false);
@@ -31,8 +39,12 @@ export const PaymentReturn = () => {
         () => {
             const timeout = setTimeout(() => {
                 setShouldPoll(false);
-                setAttemptManualConfirmation(true);
-            }, 10000); //todo - this should be a env variable
+                if (isZiina) {
+                    setCannotConfirmPayment(true);
+                } else {
+                    setAttemptManualConfirmation(true);
+                }
+            }, isZiina ? ZIINA_CONFIRMATION_TIMEOUT_MS : STRIPE_CONFIRMATION_TIMEOUT_MS); //todo - this should be a env variable
 
             return () => {
                 clearTimeout(timeout);
@@ -40,6 +52,21 @@ export const PaymentReturn = () => {
         },
         []
     );
+
+    useEffect(() => {
+        if (!isZiina || !shouldPoll) {
+            return;
+        }
+
+        const syncPayment = () => syncZiinaPaymentMutation.mutate({eventId, orderShortId});
+
+        syncPayment();
+        const interval = setInterval(syncPayment, ZIINA_SYNC_INTERVAL_MS);
+
+        return () => {
+            clearInterval(interval);
+        };
+    }, [isZiina, shouldPoll]);
 
     useEffect(() => {
         if (!paymentIntentQuery.isFetched) {
@@ -94,10 +121,17 @@ export const PaymentReturn = () => {
                     />
                 )}
 
-                {cannotConfirmPayment && (
+                {(cannotConfirmPayment && !isZiina) && (
                     <HomepageInfoMessage
                         status="error"
                         message={t`We were unable to confirm your payment. Please try again or contact support.`}
+                    />
+                )}
+
+                {(cannotConfirmPayment && isZiina) && (
+                    <HomepageInfoMessage
+                        status="error"
+                        message={t`We have not received confirmation of your payment yet. If you were charged, your tickets will be emailed to you shortly.`}
                     />
                 )}
             </div>
