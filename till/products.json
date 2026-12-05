@@ -1,0 +1,12 @@
+{
+    "tiles": [
+        {"id": "coffee", "name": "Coffee", "price": 12},
+        {"id": "tea", "name": "Tea", "price": 8},
+        {"id": "water", "name": "Water", "price": 3},
+        {"id": "juice", "name": "Fresh juice", "price": 14.5},
+        {"id": "sandwich", "name": "Sandwich", "price": 18},
+        {"id": "cake", "name": "Cake slice", "price": 15},
+        {"id": "cookie", "name": "Cookie", "price": 6},
+        {"id": "entry", "name": "Entry ticket", "price": 50}
+    ]
+}

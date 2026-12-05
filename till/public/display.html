@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customer display</title>
+<link rel="stylesheet" href="/assets/base.css">
+<link rel="stylesheet" href="/assets/display.css">
+</head>
+<body data-state="idle">
+<section class="screen screen-idle">
+    <h1 id="idle-name">Welcome</h1>
+    <p>We're ready when you are.</p>
+</section>
+
+<section class="screen screen-pay">
+    <div class="pay-summary">
+        <p id="pay-number" class="muted"></p>
+        <p class="pay-label">Amount to pay</p>
+        <p id="pay-amount" class="pay-amount"></p>
+        <ul id="pay-lines" class="pay-lines"></ul>
+    </div>
+    <div class="pay-code">
+        <div class="qr-wrap"><img id="pay-qr" alt="QR code to pay" width="480" height="480"></div>
+        <p class="pay-hint">Scan with your phone camera to pay</p>
+        <p id="pay-countdown" class="muted"></p>
+    </div>
+</section>
+
+<section class="screen screen-paid">
+    <p class="tick" aria-hidden="true">✓</p>
+    <h1>Payment received</h1>
+    <p>Thank you!</p>
+</section>
+
+<script type="module" src="/assets/display.js"></script>
+</body>
+</html>
