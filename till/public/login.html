@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Till sign in</title>
+<link rel="stylesheet" href="/assets/base.css">
+<link rel="stylesheet" href="/assets/page.css">
+</head>
+<body>
+<main class="card">
+    <h1>Till sign in</h1>
+    <form id="login-form">
+        <label for="pin">PIN</label>
+        <input id="pin" name="pin" type="password" autocomplete="current-password" required autofocus>
+        <p id="login-error" class="error" role="alert" hidden></p>
+        <button type="submit" class="primary big">Sign in</button>
+    </form>
+</main>
+<script type="module" src="/assets/login.js"></script>
+</body>
+</html>

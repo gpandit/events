@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Till</title>
+<link rel="stylesheet" href="/assets/base.css">
+<link rel="stylesheet" href="/assets/till.css">
+</head>
+<body class="till">
+<header class="bar">
+    <h1 id="business-name">Till</h1>
+    <nav>
+        <button type="button" id="sales-button" class="ghost">Today's sales</button>
+        <a href="/display" target="_blank" rel="noopener" class="button ghost">Customer display</a>
+        <button type="button" id="logout-button" class="ghost">Sign out</button>
+    </nav>
+</header>
+
+<main class="layout">
+    <section id="grid" class="grid" aria-label="Products"></section>
+
+    <aside class="basket" aria-label="Basket">
+        <h2>Basket</h2>
+        <ul id="basket-lines" class="lines"></ul>
+        <p id="basket-empty" class="empty">Tap a product to add it.</p>
+        <div class="basket-footer">
+            <div class="total"><span>Total</span><strong id="basket-total">0.00</strong></div>
+            <p id="basket-error" class="error" role="alert" hidden></p>
+            <button type="button" id="collect-button" class="primary big" disabled>Collect payment</button>
+            <button type="button" id="clear-button" class="ghost" disabled>Clear basket</button>
+        </div>
+    </aside>
+</main>
+
+<div id="payment-overlay" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="pay-title">
+    <div id="payment-sheet" class="sheet" data-state="waiting">
+        <p id="pay-number" class="muted"></p>
+        <h2 id="pay-title">Scan to pay</h2>
+        <p id="pay-amount" class="amount"></p>
+        <div class="qr-wrap">
+            <img id="pay-qr" alt="QR code to pay for this sale" width="320" height="320">
+        </div>
+        <p id="pay-status" class="status" aria-live="polite"></p>
+        <p id="pay-countdown" class="muted"></p>
+        <div class="actions">
+            <button type="button" id="pay-cancel" class="ghost danger">Cancel payment</button>
+            <button type="button" id="pay-back" class="primary">Back to basket</button>
+            <button type="button" id="pay-done" class="primary">New sale</button>
+        </div>
+    </div>
+</div>
+
+<div id="sales-panel" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="sales-title">
+    <div class="sheet sheet-wide">
+        <div class="sheet-head">
+            <h2 id="sales-title">Sales</h2>
+            <input type="date" id="sales-date" aria-label="Day">
+            <button type="button" id="sales-close" class="ghost">Close</button>
+        </div>
+        <p id="sales-summary" class="summary"></p>
+        <ul id="sales-list" class="sales"></ul>
+    </div>
+</div>
+
+<script type="module" src="/assets/till.js"></script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+body {
+    min-height: 100dvh;
+    display: grid;
+    background: #0b1220;
+    color: #fff;
+}
+
+.screen {
+    display: none;
+    place-items: center;
+    align-content: center;
+    gap: 12px;
+    padding: 32px;
+    text-align: center;
+}
+
+body[data-state='idle'] .screen-idle,
+body[data-state='paid'] .screen-paid {
+    display: grid;
+}
+
+body[data-state='pending'] .screen-pay {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 40px;
+    text-align: left;
+}
+
+.screen h1 {
+    margin: 0;
+    font-size: clamp(2.2rem, 7vw, 4.5rem);
+}
+
+.screen p {
+    margin: 0;
+    font-size: clamp(1.1rem, 2.5vw, 1.8rem);
+}
+
+.screen .muted {
+    color: #9fb0c8;
+    font-size: 1.1rem;
+}
+
+.pay-label {
+    color: #9fb0c8;
+}
+
+.pay-amount {
+    font-size: clamp(3rem, 10vw, 7rem) !important;
+    font-weight: 800;
+    line-height: 1.05;
+}
+
+.pay-lines {
+    list-style: none;
+    margin: 16px 0 0;
+    padding: 0;
+    font-size: clamp(1rem, 2vw, 1.4rem);
+    color: #cbd5e1;
+    display: grid;
+    gap: 6px;
+}
+
+.pay-code {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+}
+
+.qr-wrap {
+    padding: 12px;
+    background: #fff;
+    border-radius: 20px;
+}
+
+.qr-wrap img {
+    display: block;
+    width: min(480px, 40vw);
+    height: auto;
+}
+
+.pay-hint {
+    text-align: center;
+    font-weight: 700;
+}
+
+body[data-state='paid'] {
+    background: #14532d;
+}
+
+.tick {
+    font-size: clamp(5rem, 18vw, 12rem) !important;
+    line-height: 1;
+}
+
+@media (max-width: 820px) {
+    body[data-state='pending'] .screen-pay {
+        grid-template-columns: 1fr;
+        gap: 20px;
+        text-align: center;
+    }
+
+    .qr-wrap img {
+        width: min(360px, 70vw);
+    }
+}
